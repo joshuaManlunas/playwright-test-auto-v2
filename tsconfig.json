@@ -2,13 +2,12 @@
   "compilerOptions": {
     "target": "ES2021",
     "lib": ["ES2021", "dom"],
-    "module": "commonjs",
-    "moduleResolution": "node",
-    "baseUrl": ".",
+    "module": "Preserve",
+    "moduleResolution": "bundler",
     "paths": {
       "@/*": ["./*"]
     },
-    "types": ["node", "@playwright/test"],
+    "types": ["bun", "@playwright/test"],
     "resolveJsonModule": true,
     "allowJs": true,
     "strict": true,

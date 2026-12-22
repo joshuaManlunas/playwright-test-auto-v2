@@ -1,10 +1,10 @@
-import {envTestData} from "./data/data-types";
+import { envTestData } from './data/data-types';
 
 export interface Publisher {
-    addSubscriber(observer: Observer): void
-    publishData(data: object): void
+  addSubscriber(observer: Observer): void;
+  publishData(data: envTestData): void;
 }
 
 export interface Observer {
-    getDataUpdate(data: object): void
+  getDataUpdate(data: envTestData): void;
 }

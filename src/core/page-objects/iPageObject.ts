@@ -1,5 +1,5 @@
-import {Page} from "@playwright/test";
+import { Page } from '@playwright/test';
 
 export interface PageObject {
-    page: Page
+  page: Page;
 }

@@ -1,6 +1,7 @@
-import { createLogger, transports, format } from "winston";
-import {emptydir, emptydirSync, truncateSync} from "fs-extra";
-import * as path from "path";
+import type { FullConfig } from '@playwright/test';
+import { createLogger, transports, format } from 'winston';
+import { truncateSync } from 'fs-extra';
+import * as path from 'path';
 
 /**
  * Read environment variables from file.
@@ -9,10 +10,12 @@ import * as path from "path";
  */
 
 async function setEnvironmentVariables() {
-    const defaultEnvironment = 'local'
-    logger.info('Setting environment variables...')
-    require('dotenv').config({ path: `environment/.env.${ process.env.TARGET || defaultEnvironment }`});
-    logger.info('Environment variables set...')
+  const defaultEnvironment = 'local';
+  logger.info('Setting environment variables...');
+  require('dotenv').config({
+    path: `environment/.env.${process.env.TARGET || defaultEnvironment}`,
+  });
+  logger.info('Environment variables set...');
 }
 
 /**
@@ -20,41 +23,41 @@ async function setEnvironmentVariables() {
  */
 const { combine, timestamp, label, printf } = format;
 const frameworkLogFormat = printf(({ level, message, label, timestamp }) => {
-    return `${timestamp} [${label}] [${level.toUpperCase()}]: ${message}`;
-})
+  return `${timestamp} [${label}] [${level.toUpperCase()}]: ${message}`;
+});
 export const logger = createLogger({
-    format: combine(
-        label({ label: 'FRAMEWORK' }),
-        timestamp({format: 'DD-MM-YYYY HH:mm:ss'}),
-        frameworkLogFormat
-    ),
-    transports: [
-        new transports.Console(),
-        new transports.File({
-            dirname: 'logs',
-            filename: 'combined.log'
-        })
-    ]
-})
+  format: combine(
+    label({ label: 'FRAMEWORK' }),
+    timestamp({ format: 'DD-MM-YYYY HH:mm:ss' }),
+    frameworkLogFormat,
+  ),
+  transports: [
+    new transports.Console(),
+    new transports.File({
+      dirname: 'logs',
+      filename: 'combined.log',
+    }),
+  ],
+});
 
 /**
  * Cleanup logs before each run
  */
-const emptyLogs = async ()=> {
-    try {
-        // truncate the log file
-        await truncateSync(path.join(__dirname, '/logs/combined.log'), 0)
-        logger.info('Log files reset...')
-    } catch (error) {
-        logger.error(error)
-    }
+const emptyLogs = async () => {
+  try {
+    // truncate the log file
+    await truncateSync(path.join(__dirname, '/logs/combined.log'), 0);
+    logger.info('Log files reset...');
+  } catch (error) {
+    logger.error(error);
+  }
+};
+
+async function FrameworkInitialise(_config: FullConfig) {
+  logger.info('Initializing Test Automation Framework...');
+  await setEnvironmentVariables();
+  logger.info('Emptying logs directory...');
+  await emptyLogs();
 }
 
-async function FrameworkInitialise(FullConfig) {
-    logger.info('Initializing Test Automation Framework...')
-    await setEnvironmentVariables()
-    logger.info('Emptying logs directory...')
-    await emptyLogs()
-}
-
-export default FrameworkInitialise
+export default FrameworkInitialise;

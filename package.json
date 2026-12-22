@@ -3,32 +3,42 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
+  "packageManager": "bun@1.5.0",
+  "engines": {
+    "bun": ">=1.5.0"
+  },
   "scripts": {
-    "test:smoke": "npx playwright test --project=chromium --grep=@SMOKE",
-    "test": "npx playwright test --reporter=dot --project=chromium",
-    "test:report": "npx playwright show-report",
+    "lint": "bun lint --no-script --max-warnings=0",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
+    "typecheck": "bun check",
+    "test": "playwright test --project=chromium",
+    "test:smoke": "bun run test --grep=@SMOKE",
+    "test:report": "playwright show-report",
     "allure:generate": "allure generate ./allure-results --clean",
     "allure:open": "allure open ./allure-report",
-    "allure:report": "npm run allure:generate && npm run allure:open"
+    "allure:report": "bun run allure:generate && bun run allure:open"
   },
   "keywords": [],
   "author": "joshuaManlunas",
   "license": "ISC",
   "devDependencies": {
-    "@playwright/test": "^1.57.0",
+    "@playwright/test": "1.66.1",
+    "@types/bun": "1.5.0",
     "@types/lodash": "^4.17.13",
     "@types/proxymise": "^1.0.3",
+    "allure-commandline": "2.46.2",
     "proxymise": "^1.0.2",
-    "ts-node": "^10.9.2"
+    "typescript": "7.1.2"
   },
   "dependencies": {
     "@types/fs-extra": "^11.0.4",
     "allure-playwright": "^3.0.6",
-    "body-parser": "^1.20.4",
+    "body-parser": "^1.20.9",
     "crypto-js": "^4.2.0",
     "dotenv": "^16.4.5",
     "fs-extra": "^11.2.0",
-    "lodash": "^4.17.21",
+    "lodash": "^4.18.1",
     "winston": "^3.16.0"
   }
 }
