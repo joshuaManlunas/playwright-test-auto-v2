@@ -1,4 +1,4 @@
-import type { PlaywrightTestConfig, PlaywrightWorkerOptions } from '@playwright/test';
+import type { PlaywrightTestConfig } from '@playwright/test';
 import { devices } from '@playwright/test';
 
 declare module '@playwright/test' {
@@ -20,7 +20,7 @@ const config: PlaywrightTestConfig = {
      * Maximum time expect() should wait for the condition to be met.
      * For example in `await expect(locator).toHaveText();`
      */
-    timeout: 5000
+    timeout: 5000,
   },
   /* Run tests in files in parallel */
   fullyParallel: true,
@@ -33,11 +33,14 @@ const config: PlaywrightTestConfig = {
   /* Reporter to use. See https://playwright.dev/docs/test-reporters */
   reporter: [
     ['html'],
-    ['allure-playwright', {
-      detail: true,
-      outputFolder: 'allure-results',
-      suiteTitle: false
-    }]
+    [
+      'allure-playwright',
+      {
+        detail: true,
+        outputFolder: 'allure-results',
+        suiteTitle: false,
+      },
+    ],
   ],
   /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
@@ -48,11 +51,11 @@ const config: PlaywrightTestConfig = {
     // baseURL: 'http://localhost:3000',
 
     /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: "on",
-    video: "on",
-    screenshot: "only-on-failure",
+    trace: 'on',
+    video: 'on',
+    screenshot: 'only-on-failure',
     // custom options for test id.
-    testIdAttribute: "data-test",
+    testIdAttribute: 'data-test',
 
     // Custom option for API mock recording
     mockRecordMode: process.env.MOCK_RECORD_MODE === 'true',
@@ -112,12 +115,6 @@ const config: PlaywrightTestConfig = {
 
   /* Folder for test artifacts such as screenshots, videos, traces, etc. */
   // outputDir: 'test-results/',
-
-  /* Run your local dev server before starting the tests */
-  // webServer: {
-  //   command: 'npm run start',
-  //   port: 3000,
-  // },
 };
 
 export default config;

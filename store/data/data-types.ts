@@ -1,9 +1,11 @@
 export type envTestData = {
-    targetUrl: string
-    testUser: string
-}
+  targetUrl: string;
+  defaultUser: testUser;
+  secondaryUser: testUser;
+  globalTestUser: testUser;
+};
 
 export type testUser = {
-    userId: string
-    password: string
-}
+  userId: string;
+  password: string;
+};

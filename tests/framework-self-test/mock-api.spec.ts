@@ -1,63 +1,65 @@
 import { test, expect } from '../Framework.Bootstrap';
 import { MockDataStore } from '../../store/MockDataStore';
-import * as path from 'path';
-import * as fs from 'fs-extra';
-import { logger } from '@/Framework.Initialise';
 
 test('@SMOKE @API mocking with recording works as expected', async ({ page, mockApi }) => {
-    // First run with recording mode to capture actual responses
-    mockApi.setRecordMode(true);
+  // First run with recording mode to capture actual responses
+  mockApi.setRecordMode(true);
 
-    const url = 'https://jsonplaceholder.typicode.com/users';
-    // Make actual API call that will be recorded
-    const liveResponse = await page.request.get(url);
-    expect(liveResponse.status()).toBe(200);
+  const url = 'https://jsonplaceholder.typicode.com/users';
+  // Make actual API call that will be recorded
+  const liveResponse = await page.request.get(url);
+  expect(liveResponse.status()).toBe(200);
 
-    const liveResponseData = await liveResponse.json();
+  const liveResponseData = await liveResponse.json();
 
-    // Save recorded responses
-    mockApi.setUrl(liveResponse.url()).setMethod('GET').setResponse(liveResponseData)
-        .saveRecordedResponses();
+  // Save recorded responses
+  mockApi
+    .setUrl(liveResponse.url())
+    .setMethod('GET')
+    .setResponse(liveResponseData)
+    .saveRecordedResponses();
 
-    // Switch to mock mode
-    mockApi.setRecordMode(false);
+  // Switch to mock mode
+  mockApi.setRecordMode(false);
 
-    // Generate the same filename that MockApiImpl creates
-    const fileName = `get-${url.replace(/[^a-zA-Z0-9]/g, '_')}.json`;
+  // Generate the same filename that MockApiImpl creates
+  const fileName = `get-${url.replace(/[^a-zA-Z0-9]/g, '_')}.json`;
 
-    // // Load the recorded mock data
-    const mockDataStore = MockDataStore.getInstance();
-    const mockUsers = await mockDataStore.loadMockData(fileName);
+  // // Load the recorded mock data
+  const mockDataStore = MockDataStore.getInstance();
+  const mockUsers = await mockDataStore.loadMockData(fileName);
 
-    // // Set up mock using recorded data
-    await mockApi.mockGet(url, mockUsers);
+  // // Set up mock using recorded data
+  await mockApi.mockGet(url, mockUsers);
 
-    // // Verify mock works
-    const mockedResponse = await page.request.get(url);
-    expect(mockedResponse.status()).toBe(200);
+  // // Verify mock works
+  const mockedResponse = await page.request.get(url);
+  expect(mockedResponse.status()).toBe(200);
 
-    const responseData = await mockedResponse.json();
-    expect(responseData).toEqual(mockUsers);
+  const responseData = await mockedResponse.json();
+  expect(responseData).toEqual(mockUsers);
 
-    // // Clean up
-    await mockApi.clearMocks();
+  // // Clean up
+  await mockApi.clearMocks();
 });
 
 test('@SMOKE @API mocking works with existing mock data', async ({ page, mockApi }) => {
-    const url = 'https://jsonplaceholder.typicode.com/users';
-    const mockDataStore = MockDataStore.getInstance();
-    const mockUsers = await mockDataStore.loadMockData(`get-${url.replace(/[^a-zA-Z0-9]/g, '_')}.json`);
+  const url = 'https://jsonplaceholder.typicode.com/users';
+  const mockDataStore = MockDataStore.getInstance();
+  const mockUsers = await mockDataStore.loadMockData(
+    `get-${url.replace(/[^a-zA-Z0-9]/g, '_')}.json`,
+  );
 
-    await mockApi.mockGet(url, {
-        status: 200,
-        body: mockUsers
-    });
+  await mockApi.mockGet(url, {
+    status: 200,
+    body: mockUsers,
+  });
 
-    const response = await page.request.get(url);
-    expect(response.status()).toBe(200);
+  const response = await page.request.get(url);
+  expect(response.status()).toBe(200);
 
-    const responseData = await response.json();
-    expect(responseData).toEqual(mockUsers);
+  const responseData = await response.json();
+  expect(responseData).toEqual(mockUsers);
 
-    await mockApi.clearMocks();
-}); 
+  await mockApi.clearMocks();
+});

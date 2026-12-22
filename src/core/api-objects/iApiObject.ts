@@ -1,5 +1,5 @@
-import {Page, Request} from "@playwright/test";
+import type { Page } from '@playwright/test';
 
 export interface IApiObject {
-    page: Page
+  page: Page;
 }

@@ -1,0 +1,8 @@
+[run]
+# Run local CLIs with Bun even when they have a Node shebang.
+bun = true
+
+[fmt]
+singleQuote = true
+printWidth = 100
+ignorePatterns = ["implementation-plan-v2.md", "store/data/*.json", "store/mock-data/*.json"]
