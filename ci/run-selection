@@ -1,0 +1,36 @@
+#!/bin/sh
+# Jenkins supplies an ephemeral protected root. Never use the newest report
+# as the result of a job. Match the run ID printed by this invocation.
+set -eu
+umask 077
+cd -P "$(dirname "$0")/.."
+[ "$#" -eq 1 ] || exit 2
+op=$1
+case "$op" in validate|replay|controls) ;; *) exit 2 ;; esac
+set -- "$op" --app portal --env test
+case "$SELECTION" in
+  all) ;;
+  auth|smoke|pending|layout|visual|popup) set -- "$@" --tag "$SELECTION" ;;
+  *) exit 2 ;;
+esac
+case "$ENGINE" in
+  all) ;;
+  chromium|firefox|webkit) set -- "$@" --browser "$ENGINE" ;;
+  *) exit 2 ;;
+esac
+if [ "$op" = validate ]; then exec ./bin/runner "$@"; fi
+case "$PORTAL_BUILD" in
+  good|renamed) set -- "$@" --build "$PORTAL_BUILD" ;;
+  *) exit 2 ;;
+esac
+mkdir -p artifacts/export
+out="artifacts/export/$op"
+mkdir "$out"
+status=0
+./bin/runner "$@" > "$out/console.txt" || status=$?
+cat "$out/console.txt"
+read -r id remaining < "$out/console.txt" || exit 2
+printf '%s\n' "$id" | grep -Eq '^R[a-f0-9]{32}$' || exit 2
+test -s "artifacts/runs/$id/summary.json"
+cp -R "artifacts/runs/$id/." "$out/"
+exit "$status"

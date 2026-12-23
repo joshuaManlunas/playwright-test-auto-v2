@@ -1,0 +1,17 @@
+{
+  "schema": 2,
+  "scenario": "auth-pending",
+  "steps": [
+    { "id": "open", "op": "goto", "path": "/login" },
+    { "id": "email", "op": "fill", "target": "emailField", "column": "email" },
+    { "id": "password", "op": "fill", "target": "passwordField", "column": "password" },
+    { "id": "submit", "op": "submitWhilePending", "target": "submitButton", "request": "sign-in", "indicator": "progress" }
+  ],
+  "targets": {
+    "emailField": { "by": "label", "text": "Email address" },
+    "passwordField": { "by": "label", "text": "Password" },
+    "submitButton": { "by": "role", "role": "button" },
+    "progress": { "by": "role", "role": "progressbar", "name": "Signing in" },
+    "welcome": { "by": "role", "within": "main", "role": "heading" }
+  }
+}

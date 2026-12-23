@@ -1,22 +1,23 @@
 {
   "compilerOptions": {
-    "target": "ES2021",
-    "lib": ["ES2021", "dom"],
+    "target": "ESNext",
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
     "module": "Preserve",
     "moduleResolution": "bundler",
-    "paths": {
-      "@/*": ["./*"]
-    },
-    "types": ["bun", "@playwright/test"],
+    "types": ["bun"],
     "resolveJsonModule": true,
-    "allowJs": true,
     "strict": true,
     "noEmit": true,
     "esModuleInterop": true,
-    "skipLibCheck": true,
+    "skipLibCheck": false,
     "forceConsistentCasingInFileNames": true,
     "isolatedModules": true
   },
-  "include": ["**/*.ts", "**/*.tsx"],
-  "exclude": ["node_modules"]
+  "include": [
+    "src/**/*.ts",
+    "tests/**/*.ts",
+    "contracts/**/*.ts",
+    "playwright.config.ts",
+    "scripts/**/*.ts"
+  ]
 }

@@ -1,7 +1,11 @@
 node_modules/
-/test-results/
-/playwright-report/
-/playwright/.cache/
-/allure-results/
-/allure-report/
-store/mock-data/cache/
+dist/
+.browsers/
+.runner/
+artifacts/
+test-results/
+playwright-report/
+playwright/.cache/
+.playwright-cli/
+.env*
+.idea/

@@ -1,0 +1,195 @@
+#!/bin/sh -p
+# Protected launcher. Verifies the approved Bun binary before running it, then works from the
+# trusted root with a clean environment and a private per-job home. See docs/toolchain.md.
+# -p: ignore exported shell functions and startup files from the caller.
+set -eu
+umask 077
+PATH=/nonexistent
+export PATH
+unset CDPATH
+
+die() { echo "runner: $1" >&2; exit "${2:-1}"; }
+
+[ -L "$0" ] && die "refusing to start through a symlink" 2
+case "$0" in */*) dir=${0%/*} ;; *) dir=. ;; esac
+cd -P "$dir/.." || die "cannot enter the trusted root"
+root=$(pwd -P)
+
+[ "$#" -ge 1 ] || die "specify an operation" 2
+op=$1
+case "$op" in ''|-*|*[!abcdefghijklmnopqrstuvwxyz-]*) die "invalid operation" 2 ;; esac
+case "$op" in
+  install|browsers|build|test-unit|qualify-toolchain|test|pilot|capture-baseline)
+    [ "$#" -eq 1 ] || die "$op takes no arguments" 2 ;;
+esac
+
+# Approved Bun 1.5.0 binaries, one line per architecture (provenance in toolchain/bun-release.txt).
+revision=1.5.0+9749a871a
+case "$(/usr/bin/uname -s)-$(/usr/bin/uname -m)" in
+  Darwin-arm64)
+    sha=1a41a4c12c8d5ea97ae760da50fdd914a8c912214ac12581026530f75f3a3a00
+    default_bun=${HOME:-}/.local/share/vite-plus/package_manager/bun/1.5.0/bun/bin/bun.native
+    group=
+    lang=en_US.UTF-8 ;;
+  Linux-x86_64)
+    sha=323303f7f3d43ff465f76d452a6a3a4a95c1493f76a4441b3f819f9a4e197f63
+    default_bun=/usr/local/bin/bun
+    group=/usr/bin/setsid
+    lang=C.UTF-8 ;;
+  Linux-aarch64)
+    sha=7f88e16aa5cf5a683d25b6896d10f1c9bd3d3c060055f668c309904da4d04a29
+    default_bun=/usr/local/bin/bun
+    group=/usr/bin/setsid
+    lang=C.UTF-8 ;;
+  *) die "no approved Bun binary for this platform" ;;
+esac
+bun=${BUN_BIN:-$default_bun}
+case "$bun" in /*) ;; *) die "BUN_BIN must be an absolute path" 2 ;; esac
+browsers=${PLAYWRIGHT_BROWSERS_PATH:-$root/.browsers}
+case "$browsers" in /*) ;; *) die "PLAYWRIGHT_BROWSERS_PATH must be an absolute path" 2 ;; esac
+
+[ -f "$bun" ] && [ -x "$bun" ] || die "Bun executable not found: $bun"
+if [ -x /usr/bin/sha256sum ]; then
+  actual=$(/usr/bin/env -i /usr/bin/sha256sum < "$bun")
+else
+  actual=$(/usr/bin/env -i /usr/bin/shasum -a 256 < "$bun")
+fi
+[ "${actual%% *}" = "$sha" ] || die "Bun binary digest is not approved: $bun"
+pinned=
+read -r pinned < .bun-version || :
+[ "$pinned" = "${revision%+*}" ] || die ".bun-version does not match the launcher pin"
+
+# Short path: browser and harness sockets live under it.
+job=$(/usr/bin/mktemp -d /tmp/pwr.XXXXXX) || die "cannot create a job directory"
+child=
+caught=0
+cleanup() {
+  [ -z "$child" ] || kill -s KILL -- "-$child" 2>/dev/null || :
+  /bin/rm -rf "$job"
+}
+trap cleanup EXIT
+/bin/mkdir "$job/home" "$job/tmp"
+
+on_signal() {
+  if [ "$caught" -eq 0 ]; then
+    caught=$2
+    if [ -n "$child" ]; then
+      kill -s "$1" -- "-$child" 2>/dev/null || :
+    fi
+  fi
+}
+trap 'on_signal HUP 129' HUP
+trap 'on_signal INT 130' INT
+trap 'on_signal TERM 143' TERM
+
+# Replaces the current shell, so call it only from a subshell or a background job.
+clean() {
+  exec /usr/bin/env -i PATH=/nonexistent HOME="$job/home" TMPDIR="$job/tmp" LANG="$lang" CI=1 \
+    PLAYWRIGHT_BROWSERS_PATH="$browsers" RUNNER_BUN_SHA256="$sha" \
+    RUNNER_BUN_REVISION="$revision" "$@"
+}
+
+# Runs one command in its own process group so a signal or exit takes its descendants with it.
+# Sets $status. Terminal input is withheld: a background group cannot read the tty.
+exec 3<&0
+[ -t 0 ] && exec 3</dev/null
+supervise() {
+  [ "$caught" -eq 0 ] || exit "$caught"
+  # macOS sh gets a group from job control. Linux dash drops job control without a tty.
+  [ -n "$group" ] || set -m
+  clean ${group:+"$group"} "$@" <&3 3<&- &
+  child=$!
+  [ -n "$group" ] || set +m
+  [ "$caught" -eq 0 ] || kill -s TERM -- "-$child" 2>/dev/null || :
+  status=0
+  waited=0
+  while :; do
+    if wait "$child"; then status=0; else status=$?; fi
+    kill -0 "$child" 2>/dev/null || break
+    # Interrupted by a signal: allow a bounded grace period, then kill the group.
+    if [ "$caught" -ne 0 ]; then
+      while kill -0 "$child" 2>/dev/null && [ "$waited" -lt 50 ]; do
+        /bin/sleep 0.1
+        waited=$((waited + 1))
+      done
+      kill -0 "$child" 2>/dev/null && kill -s KILL -- "-$child" 2>/dev/null || :
+    fi
+  done
+  # Sweep anything the command left behind in its group.
+  kill -s KILL -- "-$child" 2>/dev/null || :
+  child=
+  [ "$caught" -eq 0 ] || exit "$caught"
+}
+step() {
+  supervise "$@"
+  [ "$status" -eq 0 ] || exit "$status"
+}
+
+step "$bun" --no-env-file --revision > "$job/revision"
+found=
+read -r found < "$job/revision" || :
+[ "$found" = "$revision" ] || die "Bun revision '$found' is not the approved $revision"
+
+safe="--no-env-file --no-install --no-macros --no-addons"
+strict=--disallow-code-generation-from-strings=strict
+
+# `bun test` exits 0 for skipped and todo tests, so the report is checked as well.
+run_tests() {
+  step "$bun" $safe test "$1" --reporter=junit --reporter-outfile="$job/junit.xml"
+  step "$bun" $safe $strict ./scripts/toolchain/check-tests.ts "$job/junit.xml" "$1"
+}
+
+# A packaged worker has no .git directory. Its build service writes an immutable
+# source revision, and the deployment service supplies the published image digest.
+commit=unknown
+image=
+if [ -f "$root/.git" ] || [ -d "$root/.git" ]; then
+  commit=$(clean /usr/bin/git -C "$root" rev-parse --verify HEAD 2>/dev/null) || commit=unknown
+elif [ -f toolchain/source-commit ]; then
+  read -r commit < toolchain/source-commit || die "unreadable source revision"
+  case "$commit" in *[!a-f0-9]*) die "invalid source revision" ;; esac
+  [ "${#commit}" -eq 40 ] || die "invalid source revision"
+  case "$op" in
+    install|build|browsers) ;;
+    *)
+      digest=${RUNNER_IMAGE_DIGEST:-}
+      case "$digest" in sha256:*) digest=${digest#sha256:} ;; *) die "missing worker image digest" ;; esac
+      case "$digest" in *[!a-f0-9]*) die "invalid worker image digest" ;; esac
+      [ "${#digest}" -eq 64 ] || die "invalid worker image digest"
+      image="RUNNER_IMAGE_DIGEST=sha256:$digest" ;;
+  esac
+fi
+
+case "$op" in
+  install)
+    step "$bun" install --frozen-lockfile --ignore-scripts --no-env-file ;;
+  browsers)
+    step "$bun" $safe ./node_modules/playwright/cli.js install chromium firefox webkit ;;
+  build)
+    /bin/rm -rf "$root/dist"
+    step "$bun" --no-env-file check --no-script
+    step "$bun" build ./src/cli.ts --target=bun --outdir=dist --check --env=disable \
+      --no-env-file --no-macros
+    printf '%s\n' "$commit" > dist/source-commit
+    step "$bun" $safe $strict ./scripts/toolchain/manifest.ts write ;;
+  test-unit) run_tests ./tests/unit ;;
+  qualify-toolchain) run_tests ./tests/toolchain ;;
+  *)
+    step "$bun" $safe $strict ./scripts/toolchain/manifest.ts verify > "$job/build-id"
+    build_id=
+    read -r build_id < "$job/build-id" || :
+    case "$op" in
+      test)
+        step "$bun" $safe $strict ./scripts/contracts.ts --check
+        run_tests ./tests/unit
+        run_tests ./tests/toolchain ;;
+      capture-baseline)
+        step "$bun" $safe ./scripts/capture.ts
+        exit 0 ;;
+      pilot)
+        step "$bun" $safe $strict ./scripts/pilot.ts
+        exit 0 ;;
+    esac
+    supervise /usr/bin/env "RUNNER_BUILD_ID=$build_id" "RUNNER_COMMIT=$commit" ${image:+"$image"} "$bun" $safe $strict ./dist/cli.js "$@"
+    exit "$status" ;;
+esac

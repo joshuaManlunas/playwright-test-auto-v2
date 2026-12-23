@@ -1,44 +1,33 @@
 {
-  "name": "test-auto-framework-v2",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "playwright-ai-runner",
+  "version": "2.0.0",
+  "description": "Reviewable scenarios, isolated authoring and model-free Playwright replay",
+  "private": true,
   "packageManager": "bun@1.5.0",
   "engines": {
-    "bun": ">=1.5.0"
+    "bun": "1.5.0"
   },
   "scripts": {
     "lint": "bun lint --no-script --max-warnings=0",
     "format": "bun fmt",
     "format:check": "bun fmt --check",
-    "typecheck": "bun check",
-    "test": "playwright test --project=chromium",
-    "test:smoke": "bun run test --grep=@SMOKE",
-    "test:report": "playwright show-report",
-    "allure:generate": "allure generate ./allure-results --clean",
-    "allure:open": "allure open ./allure-report",
-    "allure:report": "bun run allure:generate && bun run allure:open"
-  },
-  "keywords": [],
-  "author": "joshuaManlunas",
-  "license": "ISC",
-  "devDependencies": {
-    "@playwright/test": "1.66.1",
-    "@types/bun": "1.5.0",
-    "@types/lodash": "^4.17.13",
-    "@types/proxymise": "^1.0.3",
-    "allure-commandline": "2.46.2",
-    "proxymise": "^1.0.2",
-    "typescript": "7.1.2"
+    "typecheck": "bun check --no-script",
+    "test": "./bin/runner test",
+    "test:smoke": "./bin/runner replay --app portal --env test --tag smoke"
   },
   "dependencies": {
-    "@types/fs-extra": "^11.0.4",
-    "allure-playwright": "^3.0.6",
-    "body-parser": "^1.20.9",
-    "crypto-js": "^4.2.0",
-    "dotenv": "^16.4.5",
-    "fs-extra": "^11.2.0",
-    "lodash": "^4.18.1",
-    "winston": "^3.16.0"
-  }
+    "@playwright/test": "1.66.1",
+    "fast-xml-parser": "5.12.1",
+    "fflate": "0.8.4",
+    "js-yaml": "5.6.1",
+    "marked": "18.4.2",
+    "playwright": "1.66.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/bun": "1.5.0",
+    "@types/node": "26.6.12",
+    "typescript": "7.1.2"
+  },
+  "trustedDependencies": []
 }

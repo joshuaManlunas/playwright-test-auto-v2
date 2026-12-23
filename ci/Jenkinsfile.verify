@@ -1,0 +1,41 @@
+// Candidate transfer is data-only. Never check out a proposal as the verifier.
+pipeline {
+  agent { label 'portal-pilot-verify' }
+  options {
+    skipDefaultCheckout()
+    disableConcurrentBuilds()
+    timeout(time: 20, unit: 'MINUTES')
+    buildDiscarder(logRotator(numToKeepStr: '20', artifactDaysToKeepStr: '7'))
+  }
+  parameters {
+    string(name: 'AUTHOR_BUILD', defaultValue: '', description: 'Exact portal-author build number')
+    string(name: 'PROPOSAL_ID', defaultValue: '', description: 'Validated job ID')
+  }
+  stages {
+    stage('Load proposal data') {
+      steps {
+        script {
+          if (!(params.AUTHOR_BUILD ==~ /[1-9][0-9]*/) || !(params.PROPOSAL_ID ==~ /J[a-f0-9]{32}/)) {
+            error('Choose an author build and its validated job ID')
+          }
+        }
+        copyArtifacts projectName: 'portal-author', selector: specific(params.AUTHOR_BUILD),
+          filter: 'trusted/artifacts/jobs/**,trusted/artifacts/runs/**,trusted/.runner/runs/**,trusted/.runner/jobs/**',
+          fingerprintArtifacts: true
+      }
+    }
+    stage('Verify against protected base') {
+      steps {
+        dir('trusted') {
+          sh './bin/runner verify-candidate --job "$PROPOSAL_ID"'
+        }
+      }
+    }
+  }
+  post {
+    always {
+      archiveArtifacts artifacts: 'trusted/artifacts/jobs/**,trusted/artifacts/runs/**,trusted/.runner/runs/**,trusted/.runner/jobs/**',
+        allowEmptyArchive: false, fingerprint: true
+    }
+  }
+}

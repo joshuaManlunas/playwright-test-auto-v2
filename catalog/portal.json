@@ -1,0 +1,17 @@
+{
+  "app": "portal",
+  "routes": ["/login", "/dashboard", "/documents", "/documents/001", "/documents/002", "/other"],
+  "fixtures": {
+    "login-actors": ["member.email", "member.password", "absent.email", "wrong.password"],
+    "dashboard": [],
+    "documents": []
+  },
+  "credentials": ["email", "password"],
+  "requests": { "sign-in": "/api/login" },
+  "baselines": ["dashboard-after-login.png"],
+  "document": "DOC-001",
+  "protectedLabels": ["Email address", "Password", "Preview"],
+  "aliases": { "submitButton": ["Sign In", "Log in"] },
+  "consoleErrors": false,
+  "exclusions": []
+}

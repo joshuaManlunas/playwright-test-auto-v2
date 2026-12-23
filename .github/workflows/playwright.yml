@@ -1,53 +1,52 @@
-name: Playwright Tests
+name: Synthetic framework compatibility
 on:
-  push:
-    branches: [main, master]
   pull_request:
-    branches: [main, master]
+    branches: [main]
+  push:
+    branches: [main]
+permissions:
+  contents: read
 jobs:
-  test:
-    timeout-minutes: 60
-    runs-on: ubuntu-latest
+  functional:
+    runs-on: macos-26
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v7
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          bun-version-file: .bun-version
-      - name: Set up JDK
-        uses: actions/setup-java@v6
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-      - name: Install dependencies
-        id: install
-        run: bun install --frozen-lockfile
-      - run: bun run lint
-      - run: bun run format:check
-      - run: bun run typecheck
-      - name: Install Chromium and system dependencies
-        run: bun run playwright install --with-deps --only-shell chromium
-      - name: Run Playwright tests
-        id: tests
+          persist-credentials: false
+      - name: Verify the approved runtime archive
+        working-directory: ${{ runner.temp }}
         run: |
-          bun run test
-          test -s playwright-report/index.html
-      - name: Generate Allure Report
-        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
-        run: bun run allure:generate
-      - name: Upload Allure Report
-        uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
+          curl --fail --location --silent --show-error --retry 3 -o bun.zip \
+            https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/bun-darwin-aarch64.zip
+          echo 'f194c2c97c18cf3b1e55b5be86bcc6f31d8fb614e196da266986df44027e6e67  bun.zip' | shasum -a 256 --check
+          unzip -q bun.zip
+          echo "BUN_BIN=$RUNNER_TEMP/bun-darwin-aarch64/bun" >> "$GITHUB_ENV"
+      - name: Install and build
+        run: |
+          ./bin/runner install
+          ./bin/runner build
+          ./bin/runner browsers
+      - name: Check framework and generated contracts
+        run: |
+          "$BUN_BIN" --no-env-file lint --no-script --max-warnings=0
+          "$BUN_BIN" --no-env-file fmt --check
+          "$BUN_BIN" --no-env-file --no-install --no-macros --no-addons --disallow-code-generation-from-strings=strict ./scripts/contracts.ts --check
+          ./bin/runner qualify-toolchain
+          ./bin/runner test-unit
+      - name: Exercise functional scenarios on all engines
+        run: |
+          for tag in auth layout popup; do
+            ./bin/runner replay --tag "$tag"
+            ./bin/runner controls --tag "$tag"
+          done
+      - name: Retain synthetic run evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: allure-report
-          path: allure-report/
-          retention-days: 30
-      - name: Upload Playwright Report
-        uses: actions/upload-artifact@v7
-        if: ${{ !cancelled() && steps.tests.outcome != 'skipped' }}
-        with:
-          name: playwright-report
-          path: playwright-report/
-          retention-days: 30
-      - name: Audit dependencies
-        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: bun audit
+          name: restricted-synthetic-evidence
+          path: |
+            artifacts/runs/*/summary.json
+            artifacts/runs/*/provenance.json
+          retention-days: 7
+          if-no-files-found: error

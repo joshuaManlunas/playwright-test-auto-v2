@@ -1,0 +1,17 @@
+{
+  "schema": 2,
+  "id": "AUTH-02",
+  "revision": 1,
+  "scenario": "auth-pending",
+  "app": "portal",
+  "fixture": "login-actors",
+  "personas": ["member", "absent"],
+  "routes": ["/login", "/dashboard"],
+  "effects": ["synthetic-sign-in"],
+  "brief": "Show progress while a member's sign-in is pending, then hide progress and open the dashboard.",
+  "outcomes": {
+    "destination": "/dashboard",
+    "greeting": "Welcome back",
+    "progress": "Signing in"
+  }
+}

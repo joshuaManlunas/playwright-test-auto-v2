@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "id": "DOC-01",
+  "revision": 1,
+  "scenario": "document-preview",
+  "app": "portal",
+  "fixture": "documents",
+  "personas": ["member"],
+  "routes": ["/documents", "/documents/001"],
+  "effects": ["open-preview"],
+  "brief": "Preview the known first document in a new tab. Check its path and viewer. Keep the original documents list in place.",
+  "outcomes": {
+    "first": "DOC-001",
+    "destination": "/documents/001",
+    "viewer": "Document viewer",
+    "opener": "/documents"
+  }
+}

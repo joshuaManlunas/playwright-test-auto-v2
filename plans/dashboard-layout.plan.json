@@ -1,0 +1,10 @@
+{
+  "schema": 2,
+  "scenario": "dashboard-layout",
+  "steps": [
+    { "id": "open", "op": "goto", "path": "/dashboard" }
+  ],
+  "targets": {
+    "avatar": { "by": "role", "within": "navigation", "role": "img", "name": "User avatar" }
+  }
+}

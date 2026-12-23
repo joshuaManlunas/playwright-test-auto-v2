@@ -1,0 +1,16 @@
+{
+  "schema": 2,
+  "id": "DASH-01",
+  "revision": 1,
+  "scenario": "dashboard-layout",
+  "app": "portal",
+  "fixture": "dashboard",
+  "personas": ["member"],
+  "routes": ["/dashboard"],
+  "effects": [],
+  "brief": "At 1280 by 720 show the avatar in navigation and summary cards inside the main region. The sidebar must end at or before the left edge of main and navigation must end above main.",
+  "outcomes": {
+    "layout": "dashboard",
+    "avatar": "User avatar"
+  }
+}

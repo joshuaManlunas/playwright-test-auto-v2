@@ -1,0 +1,166 @@
+{
+  "base": "8b8a9bb3e0fc4618411063aa80eea37ed52af7ae",
+  "retiredFrameworkExamples": [
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should allow me to add todo items",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should clear text input field when an item is added",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should append new items to the bottom of the list",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should show #main and #footer when items added",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should allow me to mark all items as completed",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should allow me to clear the complete state of all items",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "complete all checkbox should update state when items are completed / cleared",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should allow me to mark items as complete",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should allow me to un-mark items as complete",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should allow me to edit an item",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should hide other controls when editing",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should save edits on blur",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should trim entered text",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should remove the item if an empty text string was entered",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should cancel edits on escape",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should display the current number of todo items",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should display the correct text",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should remove completed items when clicked",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should be hidden when there are no items that are completed",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should persist its data",
+      "wasSkipped": true
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should allow me to display active items",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should respect the back button",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should allow me to display completed items",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should allow me to display all items",
+      "wasSkipped": false
+    },
+    {
+      "source": "demo-todo-app.spec.ts",
+      "title": "should highlight the currently applied filter",
+      "wasSkipped": false
+    },
+    {
+      "source": "example.spec.ts",
+      "title": "@SMOKE homepage has Playwright in title and get started link linking to the intro page",
+      "wasSkipped": false
+    },
+    {
+      "source": "mock-api.spec.ts",
+      "title": "@SMOKE @API mocking with recording works as expected",
+      "wasSkipped": false
+    },
+    {
+      "source": "mock-api.spec.ts",
+      "title": "@SMOKE @API mocking works with existing mock data",
+      "wasSkipped": false
+    },
+    {
+      "source": "smoke.spec.ts",
+      "title": "@SMOKE @JOMANS That base framework features work as expected",
+      "wasSkipped": false
+    },
+    {
+      "source": "smoke.spec.ts",
+      "title": "@SMOKE apiMux sends the JSON request body",
+      "wasSkipped": false
+    }
+  ],
+  "requiredChecks": {
+    "auth-login/valid": ["title", "destination", "greeting", "identity"],
+    "auth-login/wrong-password": ["title", "rejection"],
+    "auth-login/unknown-user": ["title", "rejection"],
+    "auth-login/empty-password": ["title", "validation"],
+    "auth-login/empty-email": ["title", "validation"],
+    "auth-pending/member": ["destination", "greeting"],
+    "dashboard-layout/desktop": ["identity", "layout"],
+    "dashboard-pixels/desktop": ["pixels"],
+    "document-preview/first-document": ["first", "document", "viewer", "opener", "list"]
+  }
+}

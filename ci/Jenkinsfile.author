@@ -1,0 +1,55 @@
+// This job has neither SCM write access nor approval rights.
+pipeline {
+  agent { label 'portal-pilot-author' }
+  options {
+    skipDefaultCheckout()
+    disableConcurrentBuilds()
+    timeout(time: 10, unit: 'MINUTES')
+    buildDiscarder(logRotator(numToKeepStr: '20', artifactDaysToKeepStr: '7'))
+  }
+  parameters {
+    choice(name: 'OPERATION', choices: ['author', 'diagnose'])
+    choice(name: 'REQUIREMENT', choices: ['AUTH-01', 'AUTH-02', 'DASH-01', 'DASH-02', 'DOC-01'])
+    choice(name: 'HARNESS', choices: ['codex', 'claude', 'agy'])
+    choice(name: 'PEER', choices: ['none', 'codex', 'claude', 'agy'])
+    string(name: 'REPLAY_BUILD', defaultValue: '', description: 'Exact portal-replay build for diagnosis')
+    string(name: 'RUN_ID', defaultValue: '', description: 'Failed replay ID for diagnosis')
+  }
+  stages {
+    stage('Load failed replay') {
+      when { expression { params.OPERATION == 'diagnose' } }
+      steps {
+        script {
+          if (!(params.REPLAY_BUILD ==~ /[1-9][0-9]*/) || !(params.RUN_ID ==~ /R[a-f0-9]{32}/)) {
+            error('Choose a replay build and its failed run ID')
+          }
+        }
+        copyArtifacts projectName: 'portal-replay', selector: specific(params.REPLAY_BUILD),
+          filter: 'trusted/artifacts/runs/**,trusted/.runner/runs/**', fingerprintArtifacts: true
+      }
+    }
+    stage('Propose') {
+      steps {
+        dir('trusted') {
+          sh '''
+            set -eu
+            case "$OPERATION" in
+              author) set -- author --requirement "$REQUIREMENT" ;;
+              diagnose) set -- diagnose --run "$RUN_ID" ;;
+              *) exit 2 ;;
+            esac
+            set -- "$@" --harness "$HARNESS" --transport synthetic
+            if [ "$PEER" != none ]; then set -- "$@" --peer "$PEER"; fi
+            ./bin/runner "$@"
+          '''
+        }
+      }
+    }
+  }
+  post {
+    always {
+      archiveArtifacts artifacts: 'trusted/artifacts/jobs/**,trusted/artifacts/runs/**,trusted/.runner/runs/**,trusted/.runner/jobs/**',
+        allowEmptyArchive: false, fingerprint: true
+    }
+  }
+}

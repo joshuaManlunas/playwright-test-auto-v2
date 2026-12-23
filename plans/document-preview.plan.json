@@ -1,0 +1,13 @@
+{
+  "schema": 2,
+  "scenario": "document-preview",
+  "steps": [
+    { "id": "open", "op": "goto", "path": "/documents" },
+    { "id": "preview", "op": "openPopup", "target": "previewLink", "opener": "page", "child": "child", "table": "documents" }
+  ],
+  "targets": {
+    "documents": { "by": "role", "role": "table", "name": "Documents" },
+    "previewLink": { "by": "role", "role": "link", "name": "Preview" },
+    "viewer": { "by": "role", "role": "region", "page": "child", "name": "Document viewer" }
+  }
+}

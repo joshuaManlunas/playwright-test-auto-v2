@@ -1,0 +1,200 @@
+{
+  "schema": 2,
+  "entries": {
+    "auth-login": {
+      "revision": 1,
+      "tags": [
+        "smoke",
+        "auth"
+      ],
+      "requirement": "fc784ac5951a56c3d6c1adc2519b0d96b94833760b0001c8ce8278b6f1b4a35d",
+      "scenario": "1521409daf4762d02c97a07db79c7d52eff2480aa17d15456380e4cde17a0f52",
+      "plan": "a850a21e88aa07e98999767a325715cce16c5098f6148b725a088d0952c2a697",
+      "schema": "e3c36ecea4e24c50953a8de770666583ec1c0a186756f63faf3c26519249a835",
+      "policy": "b04aedbea3be23f8e580617d52045e16e2c052d48a5509f0f318b541f94ca1d7",
+      "routes": [
+        "/login",
+        "/dashboard"
+      ],
+      "fixture": "58f281406cc135c29f1982ea9bfd15eae32ca2dba8a7246294d34a640d05b31d",
+      "baselines": [],
+      "runnerVersion": "2.0.0",
+      "inventory": [
+        {
+          "id": "auth-login/valid",
+          "checks": [
+            "title",
+            "destination",
+            "greeting",
+            "identity"
+          ]
+        },
+        {
+          "id": "auth-login/wrong-password",
+          "checks": [
+            "title",
+            "rejection"
+          ]
+        },
+        {
+          "id": "auth-login/unknown-user",
+          "checks": [
+            "title",
+            "rejection"
+          ]
+        },
+        {
+          "id": "auth-login/empty-password",
+          "checks": [
+            "title",
+            "validation"
+          ]
+        },
+        {
+          "id": "auth-login/empty-email",
+          "checks": [
+            "title",
+            "validation"
+          ]
+        }
+      ],
+      "decision": {
+        "reviewer": "local-fixture-only",
+        "kind": "synthetic-reference"
+      }
+    },
+    "auth-pending": {
+      "revision": 1,
+      "tags": [
+        "auth",
+        "pending"
+      ],
+      "requirement": "3587f48adb15616a9cfefa57ad6fac04b7f54db00257f09e2108dced4caf4458",
+      "scenario": "66f7dea643c47fc73e7c65d412eae5c7efefc954e38cb505b65e8480afa302d5",
+      "plan": "690d713decdcf7ac4325d4bcc7ca96f04395f4957972184c37cc97b31495f52b",
+      "schema": "e3c36ecea4e24c50953a8de770666583ec1c0a186756f63faf3c26519249a835",
+      "policy": "b04aedbea3be23f8e580617d52045e16e2c052d48a5509f0f318b541f94ca1d7",
+      "routes": [
+        "/login",
+        "/dashboard"
+      ],
+      "fixture": "58f281406cc135c29f1982ea9bfd15eae32ca2dba8a7246294d34a640d05b31d",
+      "baselines": [],
+      "runnerVersion": "2.0.0",
+      "inventory": [
+        {
+          "id": "auth-pending/member",
+          "checks": [
+            "destination",
+            "greeting"
+          ]
+        }
+      ],
+      "decision": {
+        "reviewer": "local-fixture-only",
+        "kind": "synthetic-reference"
+      }
+    },
+    "dashboard-layout": {
+      "revision": 1,
+      "tags": [
+        "dashboard",
+        "layout"
+      ],
+      "requirement": "59a4e53b94b817e241e0ea61fb7b83d7d362bab64a57367725ac0bc2a05bda0e",
+      "scenario": "a66070eabe08223a3b2ee4a033ca6ba80dc0fd882806091344ca9a992c5b4aa7",
+      "plan": "c3bd8aff2104bdbaf5e2dff8a8044cb841dc0f7902712454854e37cb7ddbc60e",
+      "schema": "e3c36ecea4e24c50953a8de770666583ec1c0a186756f63faf3c26519249a835",
+      "policy": "b04aedbea3be23f8e580617d52045e16e2c052d48a5509f0f318b541f94ca1d7",
+      "routes": [
+        "/dashboard"
+      ],
+      "fixture": "48e1f80d4d4285be224cbe604a5e3fb1dc19f79f060fb7f1c391904580a5893b",
+      "baselines": [],
+      "runnerVersion": "2.0.0",
+      "inventory": [
+        {
+          "id": "dashboard-layout/desktop",
+          "checks": [
+            "identity",
+            "layout"
+          ]
+        }
+      ],
+      "decision": {
+        "reviewer": "local-fixture-only",
+        "kind": "synthetic-reference"
+      }
+    },
+    "dashboard-pixels": {
+      "revision": 1,
+      "tags": [
+        "dashboard",
+        "visual"
+      ],
+      "requirement": "1206aff5547a134453fd740fd6964f7368181437f5507dd9dbd00dc0926f0d16",
+      "scenario": "3eb76925504ccab59a3416f339b0db690113be0c00ed91295e3df1a3f10933e1",
+      "plan": "e11148a8c58bbaf6811cb0f1f1c1f25ba66b4a5845bfb7270205402aac6f9cf6",
+      "schema": "e3c36ecea4e24c50953a8de770666583ec1c0a186756f63faf3c26519249a835",
+      "policy": "b04aedbea3be23f8e580617d52045e16e2c052d48a5509f0f318b541f94ca1d7",
+      "routes": [
+        "/dashboard"
+      ],
+      "fixture": "48e1f80d4d4285be224cbe604a5e3fb1dc19f79f060fb7f1c391904580a5893b",
+      "baselines": [
+        {
+          "path": "baselines/portal/dashboard-pixels/desktop/darwin-arm64-27.3.0-chromium-1260/1280x720/dashboard-after-login.png",
+          "sha256": "ee45126665787a54588944e60dcded8afa3f756b4e2796722a6e80972b72baf8"
+        }
+      ],
+      "runnerVersion": "2.0.0",
+      "inventory": [
+        {
+          "id": "dashboard-pixels/desktop",
+          "checks": [
+            "pixels"
+          ]
+        }
+      ],
+      "decision": {
+        "reviewer": "local-fixture-only",
+        "kind": "synthetic-reference"
+      }
+    },
+    "document-preview": {
+      "revision": 1,
+      "tags": [
+        "documents",
+        "popup"
+      ],
+      "requirement": "5ef0486d48627ef8dbd440beb01d54bfa98567d080b6421e126fd33138b24c6f",
+      "scenario": "f7569af299be904fea598e4e47a9cb8b879cf921b51f1c86ba45edf43553acea",
+      "plan": "85a053e3491fe76cd3fc02541d4437cc9e93ba0f6170bc4def7ad692c9875c25",
+      "schema": "e3c36ecea4e24c50953a8de770666583ec1c0a186756f63faf3c26519249a835",
+      "policy": "b04aedbea3be23f8e580617d52045e16e2c052d48a5509f0f318b541f94ca1d7",
+      "routes": [
+        "/documents",
+        "/documents/001"
+      ],
+      "fixture": "cf56525a4903f73c4fdb945211d987dca868cd4ff6abedc5038be47cea816aa2",
+      "baselines": [],
+      "runnerVersion": "2.0.0",
+      "inventory": [
+        {
+          "id": "document-preview/first-document",
+          "checks": [
+            "first",
+            "document",
+            "viewer",
+            "opener",
+            "list"
+          ]
+        }
+      ],
+      "decision": {
+        "reviewer": "local-fixture-only",
+        "kind": "synthetic-reference"
+      }
+    }
+  }
+}

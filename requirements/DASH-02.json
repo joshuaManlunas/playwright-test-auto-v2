@@ -1,0 +1,15 @@
+{
+  "schema": 2,
+  "id": "DASH-02",
+  "revision": 1,
+  "scenario": "dashboard-pixels",
+  "app": "portal",
+  "fixture": "dashboard",
+  "personas": ["member"],
+  "routes": ["/dashboard"],
+  "effects": [],
+  "brief": "The seeded Chromium dashboard at 1280 by 720 matches its reference with at most 0.1% of pixels changed.",
+  "outcomes": {
+    "baseline": "dashboard-after-login.png"
+  }
+}

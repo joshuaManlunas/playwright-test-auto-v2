@@ -1,0 +1,8 @@
+{
+  "schema": 2,
+  "scenario": "dashboard-pixels",
+  "steps": [
+    { "id": "open", "op": "goto", "path": "/dashboard" }
+  ],
+  "targets": {}
+}

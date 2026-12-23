@@ -1,0 +1,21 @@
+{
+  "schema": 2,
+  "id": "AUTH-01",
+  "revision": 1,
+  "scenario": "auth-login",
+  "app": "portal",
+  "fixture": "login-actors",
+  "personas": ["member", "absent"],
+  "routes": ["/login", "/dashboard"],
+  "effects": ["synthetic-sign-in"],
+  "brief": "An active member can sign in. The login page title contains “Sign In”. On success, open /dashboard, greet the user with “Welcome back” and show their avatar in the top navigation. Reject an unknown account or a bad password with “Invalid email or password”. Show “Email is required” or “Password is required” when the corresponding field is blank. The wording on the submit control may vary.",
+  "outcomes": {
+    "title": "Sign In",
+    "destination": "/dashboard",
+    "greeting": "Welcome back",
+    "avatar": "User avatar",
+    "denial": "Invalid email or password",
+    "emailRequired": "Email is required",
+    "passwordRequired": "Password is required"
+  }
+}

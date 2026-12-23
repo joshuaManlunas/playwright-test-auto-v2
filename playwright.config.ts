@@ -1,120 +1,43 @@
-import type { PlaywrightTestConfig } from '@playwright/test';
-import { devices } from '@playwright/test';
+import { defineConfig } from '@playwright/test';
+import { join } from 'node:path';
+import { baselineDir, contextOptions } from './src/platform';
+import { input, runDir } from './src/runner/input';
 
-declare module '@playwright/test' {
-  interface PlaywrightWorkerOptions {
-    mockRecordMode?: boolean;
-  }
-}
-
-/**
- * See https://playwright.dev/docs/test-configuration.
- */
-const config: PlaywrightTestConfig = {
-  globalSetup: require.resolve('./Framework.Initialise.ts'),
+export default defineConfig({
   testDir: './tests',
-  /* Maximum time one test can run for. */
-  timeout: 30 * 1000,
-  expect: {
-    /**
-     * Maximum time expect() should wait for the condition to be met.
-     * For example in `await expect(locator).toHaveText();`
-     */
-    timeout: 5000,
-  },
-  /* Run tests in files in parallel */
+  testMatch: /\/(replay|pixels)\.spec\.ts$/,
+  globalSetup: './src/runner/preflight.ts',
   fullyParallel: true,
-  /* Fail the build on CI if you accidentally left test.only in the source code. */
-  forbidOnly: !!process.env.CI,
-  /* Retry on CI only */
-  retries: process.env.CI ? 2 : 0,
-  /* Opt out of parallel tests on CI. */
-  workers: process.env.CI ? 1 : undefined,
-  /* Reporter to use. See https://playwright.dev/docs/test-reporters */
+  forbidOnly: true,
+  retries: 0,
+  workers: 3,
+  timeout: 30_000,
+  globalTimeout: 240_000,
+  expect: { timeout: 5_000 },
+  updateSnapshots: 'none',
+  snapshotPathTemplate: `{testDir}/../${baselineDir}/{arg}{ext}`,
+  outputDir: join(runDir, 'outputs'),
   reporter: [
-    ['html'],
-    [
-      'allure-playwright',
-      {
-        detail: true,
-        outputFolder: 'allure-results',
-        suiteTitle: false,
-      },
-    ],
+    ['json', { outputFile: join(runDir, 'results.json') }],
+    ['junit', { outputFile: join(runDir, 'junit.xml') }],
+    ['html', { outputFolder: join(runDir, 'html'), open: 'never' }],
   ],
-  /* Shared settings for all the projects below. See https://playwright.dev/docs/api/class-testoptions. */
   use: {
-    ignoreHTTPSErrors: true,
-    /* Maximum time each action such as `click()` can take. Defaults to 0 (no limit). */
-    actionTimeout: 0,
-    /* Base URL to use in actions like `await page.goto('/')`. */
-    // baseURL: 'http://localhost:3000',
-
-    /* Collect trace when retrying the failed test. See https://playwright.dev/docs/trace-viewer */
-    trace: 'on',
-    video: 'on',
-    screenshot: 'only-on-failure',
-    // custom options for test id.
-    testIdAttribute: 'data-test',
-
-    // Custom option for API mock recording
-    mockRecordMode: process.env.MOCK_RECORD_MODE === 'true',
+    ...contextOptions,
+    actionTimeout: 5000,
+    navigationTimeout: 10000,
+    trace: 'off',
+    video: 'off',
+    screenshot: 'off',
   },
-
-  /* Configure projects for major browsers */
-  projects: [
-    {
-      name: 'chromium',
-      use: {
-        ...devices['Desktop Chrome'],
-      },
+  projects: input.projects.map((name) => ({
+    name,
+    testIgnore: name === 'chromium' ? [] : [/pixels\.spec\.ts$/],
+    use: {
+      browserName: name,
+      ...(name === 'chromium'
+        ? { channel: 'chromium', launchOptions: { chromiumSandbox: true } }
+        : {}),
     },
-
-    {
-      name: 'firefox',
-      use: {
-        ...devices['Desktop Firefox'],
-      },
-    },
-
-    {
-      name: 'webkit',
-      use: {
-        ...devices['Desktop Safari'],
-      },
-    },
-
-    /* Test against mobile viewports. */
-    // {
-    //   name: 'Mobile Chrome',
-    //   use: {
-    //     ...devices['Pixel 5'],
-    //   },
-    // },
-    // {
-    //   name: 'Mobile Safari',
-    //   use: {
-    //     ...devices['iPhone 12'],
-    //   },
-    // },
-
-    /* Test against branded browsers. */
-    // {
-    //   name: 'Microsoft Edge',
-    //   use: {
-    //     channel: 'msedge',
-    //   },
-    // },
-    // {
-    //   name: 'Google Chrome',
-    //   use: {
-    //     channel: 'chrome',
-    //   },
-    // },
-  ],
-
-  /* Folder for test artifacts such as screenshots, videos, traces, etc. */
-  // outputDir: 'test-results/',
-};
-
-export default config;
+  })),
+});

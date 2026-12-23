@@ -1,0 +1,26 @@
+#!/bin/sh
+# Run only on a trusted builder. No image is pushed or promoted here.
+set -eu
+umask 077
+cd -P "$(dirname "$0")/.."
+case "${1:-}" in
+  amd64) arch=x64 ;;
+  arm64) arch=aarch64 ;;
+  *) echo 'Usage: ci/build-image amd64|arm64' >&2; exit 2 ;;
+esac
+[ "$#" -eq 1 ] || exit 2
+[ -z "$(git status --porcelain)" ] || { echo 'Build a clean committed revision' >&2; exit 2; }
+revision=$(git rev-parse --verify HEAD)
+staging=$(mktemp -d /tmp/runner-bun.XXXXXX)
+trap 'rm -rf "$staging"' EXIT
+release="bun-linux-$arch"
+archive=$(awk -v p="linux-$arch" '$1==p {print $2}' toolchain/bun-release.txt)
+binary=$(awk -v p="linux-$arch" '$1==p {print $3}' toolchain/bun-release.txt)
+curl -fsSL --retry 3 -o "$staging/release.zip" \
+  "https://github.com/oven-sh/bun/releases/download/bun-v1.5.0/$release.zip"
+printf '%s  %s\n' "$archive" "$staging/release.zip" | shasum -a 256 --check
+mkdir "$staging/binary"
+unzip -p "$staging/release.zip" "$release/bun" > "$staging/binary/bun"
+printf '%s  %s\n' "$binary" "$staging/binary/bun" | shasum -a 256 --check
+docker buildx build --load --platform "linux/$1" --build-arg "SOURCE_REVISION=$revision" \
+  --build-context "bunrelease=$staging/binary" -f ci/Dockerfile -t "portal-pilot:$revision-$1" .

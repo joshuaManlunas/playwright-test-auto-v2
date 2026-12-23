@@ -1,0 +1,18 @@
+{
+  "schema": 2,
+  "scenario": "auth-login",
+  "steps": [
+    { "id": "open", "op": "goto", "path": "/login" },
+    { "id": "email", "op": "fill", "target": "emailField", "column": "email" },
+    { "id": "password", "op": "fill", "target": "passwordField", "column": "password" },
+    { "id": "submit", "op": "click", "target": "submitButton" }
+  ],
+  "targets": {
+    "emailField": { "by": "label", "text": "Email address" },
+    "passwordField": { "by": "label", "text": "Password" },
+    "submitButton": { "by": "role", "role": "button", "name": "Sign In" },
+    "welcome": { "by": "role", "within": "main", "role": "heading" },
+    "avatar": { "by": "role", "within": "navigation", "role": "img", "name": "User avatar" },
+    "notice": { "by": "role", "role": "alert" }
+  }
+}
