@@ -17,7 +17,8 @@ async function main() {
     case 'help':
       console.log(
         [
-          'Playwright AI Runner · local synthetic pilot',
+          'Sentinel — The Agentic Test Automation Framework',
+          'Local synthetic pilot',
           '  install | browsers | build | test | test-unit | qualify-toolchain | pilot',
           '  validate [selection]',
           '  replay [selection] [--build good|renamed|fault]',

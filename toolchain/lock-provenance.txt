@@ -1,7 +1,7 @@
-bun.lock sha256 96b339f6d6340e32de7952f927d337f3bbcccddb2d2f3c2900658983e3978551
+bun.lock sha256 98ee2ca7cd29c06309bb3e1b35a5bb3287736aaffa549d72e093cb4f03b87893
 Checked 2026-12-24 against https://registry.npmjs.org for all 43 entries:
 - every lock integrity equals the registry's dist.integrity
-- every version was published at least 117 hours earlier (policy: 72); youngest: js-yaml 5.6.1
+- every version was published at least 118 hours earlier (policy: 72); youngest: js-yaml 5.6.1
 - every entry has a registry signature; 13 also carry a provenance attestation
 bun audit reported no known advisories across 42 packages.
 Signatures and attestations have not been cryptographically verified.

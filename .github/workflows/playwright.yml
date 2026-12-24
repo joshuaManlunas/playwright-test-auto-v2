@@ -1,4 +1,4 @@
-name: Synthetic framework compatibility
+name: Sentinel compatibility
 on:
   pull_request:
     branches: [main]

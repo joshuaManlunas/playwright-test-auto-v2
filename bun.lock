@@ -3,7 +3,7 @@
   "configVersion": 0,
   "workspaces": {
     "": {
-      "name": "playwright-ai-runner",
+      "name": "sentinel",
       "dependencies": {
         "@playwright/test": "1.66.1",
         "fast-xml-parser": "5.12.1",

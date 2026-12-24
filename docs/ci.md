@@ -25,7 +25,7 @@ The local reservations prevent duplicates within a controller state root. The jo
 
 [ci/run-selection](../ci/run-selection) validates the choices and calls the same launcher used locally. It copies only the run ID printed by its own process to `artifacts/export/replay` or `artifacts/export/controls`. Existing output directories block reuse. The replay stage retains a failing product status while allowing a separate evaluator stage. Controls have deliberately red raw reports. Never include them in the product JUnit glob.
 
-The pipeline uses [JUnit](https://www.jenkins.io/doc/pipeline/steps/junit/) with empty output disallowed. The complete HTML report and referenced files are archived together even on an application failure. Leave `RESTRICTED_HTML_APPROVED` unset until the authorized Jenkins administrator verifies [HTML Publisher](https://www.jenkins.io/doc/pipeline/steps/htmlpublisher/), report permissions and the controller content policy. The restricted job may then set it to `true`. Never relax the controller's global browser protections to display a report.
+The pipeline uses [JUnit](https://www.jenkins.io/doc/pipeline/steps/junit/) with empty output disallowed. The complete HTML report and referenced files are archived together even on an application failure. Leave `RESTRICTED_HTML_APPROVED` unset until the authorized Jenkins administrator verifies [HTML Publisher](https://www.jenkins.io/doc/pipeline/steps/htmlpublisher/), report permissions and the controller content policy. The restricted job may then set it to `true` to publish the report as `Sentinel — Restricted replay`. Never relax the controller's global browser protections to display a report.
 
 Limit job and artifact access to reviewers. The pipelines retain at most 20 builds and request seven days of artifacts. Ensure the host removes job mounts and owns process cleanup on cancellation. Preserve linked failure, review and rollback evidence together if longer retention is approved.
 
@@ -40,7 +40,7 @@ The [Dockerfile](../ci/Dockerfile) pins the published `mcr.microsoft.com/playwri
 ./ci/build-image arm64
 ```
 
-The build uses `pwuser` and `/ms-playwright`, installs the frozen graph and bundles offline. It loads a local tag. Release engineering must qualify and publish the derived image and record its actual digest. Start by that digest with `RUNNER_IMAGE_DIGEST=sha256:<64 lowercase hex digits>` supplied by the trusted deployment. The launcher validates syntax. An external admission policy must verify that it matches the image actually launched.
+The build uses `pwuser` and `/ms-playwright`, installs the frozen graph and bundles offline. It loads the local image as `sentinel:<commit>-<architecture>`. The image runs from `/opt/sentinel`. Release engineering must qualify and publish the derived image and record its actual digest. Start by that digest with `RUNNER_IMAGE_DIGEST=sha256:<64 lowercase hex digits>` supplied by the trusted deployment. The launcher validates syntax. An external admission policy must verify that it matches the image actually launched.
 
 Before admitting any worker, complete all of the following.
 

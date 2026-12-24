@@ -3,6 +3,7 @@ dist/
 .browsers/
 .runner/
 artifacts/
+assets/motion/.render-*/
 test-results/
 playwright-report/
 playwright/.cache/

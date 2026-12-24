@@ -23,4 +23,4 @@ mkdir "$staging/binary"
 unzip -p "$staging/release.zip" "$release/bun" > "$staging/binary/bun"
 printf '%s  %s\n' "$binary" "$staging/binary/bun" | shasum -a 256 --check
 docker buildx build --load --platform "linux/$1" --build-arg "SOURCE_REVISION=$revision" \
-  --build-context "bunrelease=$staging/binary" -f ci/Dockerfile -t "portal-pilot:$revision-$1" .
+  --build-context "bunrelease=$staging/binary" -f ci/Dockerfile -t "sentinel:$revision-$1" .

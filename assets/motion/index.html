@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How Sentinel works</title>
+    <link rel="icon" href="../brand/sentinel.svg" type="image/svg+xml" />
+    <style>
+      :root {
+        color-scheme: dark;
+        font: 16px system-ui;
+        background: #080c19;
+        color: #f6f8ff;
+      }
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-items: center;
+      }
+      main {
+        width: min(100%, 1440px);
+      }
+      canvas {
+        width: 100%;
+        height: auto;
+        display: block;
+      }
+      footer {
+        display: flex;
+        gap: 1rem;
+        align-items: center;
+        padding: 1rem;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: #222a49;
+        border-radius: 10px;
+        padding: 0.6rem 1rem;
+        border: none;
+        min-width: 5rem;
+        cursor: pointer;
+      }
+      input {
+        flex: 1;
+        min-width: 0;
+        accent-color: #54e4cb;
+      }
+      output {
+        font-variant-numeric: tabular-nums;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <canvas
+        id="stage"
+        width="1440"
+        height="720"
+        role="img"
+        aria-label="How Sentinel tests a sign-in flow"
+        aria-describedby="synopsis"
+      >
+        <span id="synopsis">
+          Sentinel drafts a test from a brief, verifies it against deliberate faults and asks for
+          approval. Playwright runs the saved checks without a model. A button rename can be
+          reviewed separately. A wrong dashboard heading still fails.</span
+        >
+      </canvas>
+      <footer>
+        <button id="toggle" type="button">Play</button>
+        <input
+          id="seek"
+          type="range"
+          min="0"
+          step="0.01"
+          value="0"
+          aria-label="Playback position"
+        />
+        <output id="clock" for="seek" aria-live="off"></output>
+      </footer>
+    </main>
+    <script src="story.js"></script>
+    <script>
+      if (location.hash !== '#capture') {
+        const { draw, poster, duration } = window.sentinel;
+        const seek = document.getElementById('seek');
+        const clock = document.getElementById('clock');
+        const toggle = document.getElementById('toggle');
+        let frame, start;
+        seek.max = duration;
+        const label = (t) => '0:' + String(Math.floor(t)).padStart(2, '0');
+        function show(t) {
+          seek.value = t;
+          clock.textContent = label(t) + ' / ' + label(duration);
+          draw(t, frame === undefined);
+        }
+        function tick(now) {
+          show(((now - start) / 1000) % duration);
+          frame = requestAnimationFrame(tick);
+        }
+        function play() {
+          start = performance.now() - seek.valueAsNumber * 1000;
+          toggle.textContent = 'Pause';
+          frame = requestAnimationFrame(tick);
+        }
+        function pause() {
+          cancelAnimationFrame(frame);
+          frame = undefined;
+          toggle.textContent = 'Play';
+        }
+        toggle.onclick = () => (frame === undefined ? play() : pause());
+        // Keep precise pointer scrubbing while making the arrow keys useful for navigation.
+        seek.onkeydown = (event) => {
+          const delta = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[event.key];
+          if (!delta) return;
+          event.preventDefault();
+          pause();
+          show(Math.min(duration, Math.max(0, seek.valueAsNumber + delta)));
+        };
+        seek.oninput = () => {
+          pause();
+          show(seek.valueAsNumber);
+        };
+        show(0);
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) poster();
+        else play();
+      }
+    </script>
+  </body>
+</html>

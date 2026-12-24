@@ -1,14 +1,47 @@
-# Playwright AI Runner
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/brand/sentinel-wordmark-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="assets/brand/sentinel-wordmark.svg">
+    <img src="assets/brand/sentinel-wordmark.svg" width="360" alt="Sentinel">
+  </picture>
+</h1>
 
-This repository turns a reviewed requirement into a saved Playwright test. A scenario describes the cases and assertions in Markdown. A JSON plan binds its steps to browser actions. The runner checks both files against the approval record and executes them under Bun with **zero model calls during replay**.
+<p align="center"><strong>The Agentic Test Automation Framework</strong></p>
 
-The supplied application is an isolated, synthetic portal on loopback. The coordinator and peer executables are deterministic local test doubles for the three CLI protocols. They use no vendor accounts. Playwright Test, its browsers, the exploration daemon, process supervision, Git checkouts and reports run for real. No live tenant, automatic acceptance, push or merge is configured.
+Sentinel turns a requirement into Playwright tests you can read, review and rerun. Agents propose changes. You approve the exact files. Playwright replays them with **zero model calls**.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/motion/overview.png">
+  <img src="assets/motion/sentinel.gif" width="100%" alt="Sentinel drafts five login cases, proves they catch a missing avatar and replays them in three browsers. A reviewed button rename preserves the check for a wrong greeting.">
+</picture>
+
+<p align="center">
+  <a href="assets/motion/sentinel.mp4">34-second video</a> ·
+  <a href="assets/motion/overview.png">Still overview</a> ·
+  <a href="#run-the-login-example">Run the example</a>
+</p>
+
+<details>
+<summary>Read the walkthrough</summary>
+
+1. The [sign-in brief](requirements/AUTH-01.json) says a member should see “Welcome back” and an avatar after signing in.
+2. A simulated agent explores the local portal and drafts five cases. The [Markdown scenario](scenarios/auth-login.test.md) records what to check. The [JSON plan](plans/auth-login.plan.json) tells the browser how to act.
+3. Sentinel checks the working portal, then hides the avatar. The test must catch that specific fault.
+4. After review, the runner verifies that both files match the approval record. Playwright runs all five cases in Chromium, Firefox and WebKit.
+5. When “Sign In” becomes “Log in”, Sentinel reproduces the failure and proposes a one-line change to the button locator. A reviewer decides whether to accept it.
+6. All twelve checks per browser stay intact. If the dashboard now says “Access denied”, the greeting check fails and Sentinel proposes no repair.
+
+</details>
+
+**Local synthetic pilot.** The portal runs on loopback. The coordinator and peers simulate three agent CLI protocols without vendor accounts. Playwright, the browsers, the exploration daemon, Git checkouts and reports are real. No live tenant, automatic acceptance, push or merge is configured.
 
 ## Run the login example
 
 Use a clean checkout with Git, a supported Bun 1.5.0 binary and permission to launch browsers. The reference host is Apple silicon running macOS 27.3.1. See [toolchain setup](docs/toolchain.md) for binary provenance, Linux qualification and the exact browser matrix.
 
 ```sh
+git clone https://github.com/joshuaManlunas/Sentinel.git
+cd Sentinel
 # Set this to the absolute executable from an approved Bun release.
 export BUN_BIN=/absolute/path/to/bun
 ./bin/runner install
@@ -80,10 +113,13 @@ A verified replay exits 0 on success, 1 on an observed test failure and 2 on an 
 - [Set up the toolchain](docs/toolchain.md) and [provision CI jobs](docs/ci.md)
 - [Read the measured pilot, migration inventory and outstanding gates](docs/qualification.md)
 - [Inspect the independent reviews, corrections and verification record](docs/review-results.md)
+- [Use the Sentinel logo and rebuild the walkthrough](assets/README.md)
 - [Consult generated operations](docs/operations.md), [JSON schemas](contracts/v2.json) and the [original plan](implementation-plan-v2.md)
 
 ## Contributing
 
 Check `bun check --no-script`, `bun lint --no-script --max-warnings=0` and `bun fmt --check`. Run the specific file under `tests/unit/` while developing. Run `./bin/runner build` and `./bin/runner test` on the matching reference host before admitting framework changes. Include a deliberate failure for every new operation. Never check in accounts, browser profiles, raw artifacts or machine-specific environment files.
 
-Original work by Joshua Manlunas. Licensed under [GNU GPL version 3](LICENSE).
+## License
+
+Copyright © 2022–2026 Joshua Manlunas. Released under the [MIT License](LICENSE).

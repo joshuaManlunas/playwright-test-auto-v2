@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 572 128" width="572" height="128" role="img" aria-labelledby="title">
+  <title id="title">Sentinel</title>
+  <g transform="translate(-6 0)">
+    <path fill="#807aff" d="M64 10 108 32V47L103 50 64 31 40 42V45L92 63 77 77 26 59Q20 57 20 50V32Z"/>
+    <path fill="#00bda5" d="M20 66 39 73V79L65 91 108 52V71L104 75V80Q104 88 97 93L64 118 27 93Q20 88 20 80Z"/>
+  </g>
+  <defs>
+    <path id="e" fill-rule="evenodd" d="M60 56H17C18 65 25 70 33 70 40 70 45 67 49 62L59 71C53 79 44 83 32 83 13 83 0 70 0 52 0 34 13 21 31 21 50 21 61 35 61 52ZM17 46H45C44 39 39 34 31 34S19 38 17 46Z"/>
+    <path id="n" d="M0 22H16V30C20 24 27 21 35 21 49 21 57 30 57 45V82H40V49C40 40 37 36 29 36 21 36 17 41 17 50V82H0Z"/>
+  </defs>
+  <g fill="#f2f5ff" transform="translate(123 22)">
+    <path d="M34 83C19 83 7 77 0 67L12 56C18 64 26 68 35 68 44 68 49 65 49 59 49 53 44 51 30 48 12 44 3 38 3 24 3 10 16 0 34 0 48 0 59 5 66 14L54 25C49 19 42 15 33 15 25 15 20 18 20 23 20 29 26 31 40 34 58 38 67 44 67 58 67 73 54 83 34 83Z"/>
+    <use xlink:href="#e" x="72"/>
+    <use xlink:href="#n" x="142"/>
+    <path transform="translate(205)" d="M9 22V7L26 2V22H42V36H26V60Q26 68 34 68 38 68 42 66V80Q37 83 29 83C16 83 9 76 9 63V36H0V22Z"/>
+    <path d="M257 22H274V82H257Z"/>
+    <circle cx="265.5" cy="5.5" r="9.5" fill="#00bda5"/>
+    <use xlink:href="#n" x="287"/>
+    <use xlink:href="#e" x="353"/>
+    <path d="M424 0H441V82H424Z"/>
+  </g>
+</svg>

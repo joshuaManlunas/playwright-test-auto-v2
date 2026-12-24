@@ -32,7 +32,7 @@ pipeline {
           script {
             if (env.RESTRICTED_HTML_APPROVED == 'true') {
               publishHTML target: [reportDir: 'trusted/artifacts/export/replay/html',
-                reportFiles: 'index.html', reportName: 'Restricted replay',
+                reportFiles: 'index.html', reportName: 'Sentinel — Restricted replay',
                 keepAll: true, alwaysLinkToLastBuild: false, allowMissing: false]
             }
           }

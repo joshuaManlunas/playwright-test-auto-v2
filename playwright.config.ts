@@ -20,7 +20,10 @@ export default defineConfig({
   reporter: [
     ['json', { outputFile: join(runDir, 'results.json') }],
     ['junit', { outputFile: join(runDir, 'junit.xml') }],
-    ['html', { outputFolder: join(runDir, 'html'), open: 'never' }],
+    [
+      'html',
+      { title: 'Sentinel — Test Report', outputFolder: join(runDir, 'html'), open: 'never' },
+    ],
   ],
   use: {
     ...contextOptions,

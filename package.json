@@ -1,7 +1,13 @@
 {
-  "name": "playwright-ai-runner",
+  "name": "sentinel",
   "version": "2.0.0",
-  "description": "Reviewable scenarios, isolated authoring and model-free Playwright replay",
+  "description": "The Agentic Test Automation Framework",
+  "license": "MIT",
+  "author": "Joshua Manlunas",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/joshuaManlunas/Sentinel.git"
+  },
   "private": true,
   "packageManager": "bun@1.5.0",
   "engines": {

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128" role="img" aria-labelledby="title">
+  <title id="title">Sentinel</title>
+  <path fill="#3833ef" d="M64 10 108 32V47L103 50 64 31 40 42V45L92 63 77 77 26 59Q20 57 20 50V32Z"/>
+  <path fill="#00bda5" d="M20 66 39 73V79L65 91 108 52V71L104 75V80Q104 88 97 93L64 118 27 93Q20 88 20 80Z"/>
+</svg>
