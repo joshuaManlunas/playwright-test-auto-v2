@@ -10,6 +10,8 @@ const REPO_ROOT = resolve(import.meta.dir, '../..');
 const PW_CLI = join(REPO_ROOT, 'node_modules/playwright/cli.js');
 const NODE_MODULES = join(REPO_ROOT, 'node_modules');
 const BROWSERS_PATH = process.env.PLAYWRIGHT_BROWSERS_PATH ?? join(REPO_ROOT, '.browsers');
+// A capture runs Playwright discovery and execution, sometimes with a cold browser.
+const CAPTURE_TIMEOUT = 30_000;
 const RUNTIME = { bun: process.versions.bun, execPath: process.execPath };
 const TEMPLATE_RE =
   /(<template id="playwrightReportBase64">data:application\/zip;base64,)([^<]+)(<\/template>)/;
@@ -311,7 +313,7 @@ test('page/render', async ({ page }, testInfo) => {
   });
 });`,
   });
-});
+}, 2 * CAPTURE_TIMEOUT);
 
 afterAll(() => {
   for (const dir of tempDirs.splice(0)) {
@@ -361,7 +363,50 @@ describe('real Playwright 1.66.1 reports under Bun', () => {
   projects: [{ name: 'chromium' }],
 };`;
 
-  test('rejects a skipped Playwright case', () => {
+  test('keeps slow queries inside the failed check', CAPTURE_TIMEOUT, () => {
+    const run = capturePlaywright('pw-report-slow-probe-', baseConfig(0, "'replay.spec.ts'"), {
+      'replay.spec.ts': `import { test } from '@playwright/test';
+import { settle, WAIT } from ${JSON.stringify(join(REPO_ROOT, 'src/runner/browser/locate.ts'))};
+test('auth-login/valid@hidden-avatar', async ({ page }, info) => {
+  info.annotations.push({ type: 'runtime', description: JSON.stringify({ bun: process.versions.bun, execPath: process.execPath }) });
+  const avatar = page.getByRole('img');
+  let attempts = 0;
+  let pending;
+  async function probe() {
+    if (++attempts === 1) return 'invisible';
+    // Finish a second query after the deadline. Its late result must not turn the check green.
+    try {
+      await avatar.waitFor({ timeout: WAIT });
+    } catch (error) {
+      if (error.name !== 'TimeoutError') throw error;
+    }
+    await avatar.count();
+    return 'ok';
+  }
+  // Keep the worker alive for the reporter if a query escapes the step.
+  await test.step('check:identity', async () => {
+    try {
+      await settle(() => (pending = probe()));
+    } catch (error) {
+      const description = 'check:identity:' + error.code;
+      info.annotations.push({ type: 'failure', description });
+      throw new Error(description);
+    }
+  }).finally(() => pending);
+});`,
+    });
+    const expected: Expected[] = [
+      {
+        project: 'chromium',
+        title: 'auth-login/valid@hidden-avatar',
+        steps: ['check:identity'],
+        failure: 'check:identity:invisible',
+      },
+    ];
+    expect(() => verifyReports(run.outDir, expected, run.exitCode, RUNTIME)).not.toThrow();
+  });
+
+  test('rejects a skipped Playwright case', CAPTURE_TIMEOUT, () => {
     const skipRun = capturePlaywright('pw-report-skip-', baseConfig(0, "'replay.spec.ts'"), {
       'replay.spec.ts': `import { test } from '@playwright/test';
 test('case/skip', async ({}, testInfo) => {
@@ -375,7 +420,7 @@ test('case/skip', async ({}, testInfo) => {
     );
   });
 
-  test('rejects a describe wrapper around a registered case', () => {
+  test('rejects a describe wrapper around a registered case', CAPTURE_TIMEOUT, () => {
     const describeRun = capturePlaywright(
       'pw-report-describe-',
       baseConfig(0, "'replay.spec.ts'"),
@@ -395,7 +440,7 @@ test.describe('wrapped', () => {
     ).toThrow(/describe/);
   });
 
-  test('rejects a flaky case that passed only on retry', () => {
+  test('rejects a flaky case that passed only on retry', CAPTURE_TIMEOUT, () => {
     const flakyRun = capturePlaywright('pw-report-flaky-', baseConfig(1, "'replay.spec.ts'"), {
       'replay.spec.ts': `import { test, expect } from '@playwright/test';
 test('case/flaky', async ({}, testInfo) => {
@@ -409,7 +454,7 @@ test('case/flaky', async ({}, testInfo) => {
     );
   });
 
-  test('rejects a test registered by an unexpected spec file', () => {
+  test('rejects a test registered by an unexpected spec file', CAPTURE_TIMEOUT, () => {
     const otherSpecRun = capturePlaywright('pw-report-other-', baseConfig(0, "'evil.spec.ts'"), {
       'evil.spec.ts': `import { test } from '@playwright/test';
 test('case/other', async ({}, testInfo) => {

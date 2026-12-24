@@ -1,22 +1,34 @@
-import { expect, type Locator, type Page } from '@playwright/test';
+import { setTimeout as delay } from 'node:timers/promises';
+import type { Locator, Page } from '@playwright/test';
 import type { Locator as Target } from '../../../contracts/v2';
 import { fail, type FailureCode } from './failure';
 
 export const WAIT = 5000;
+const POLL_INTERVALS = [100, 250, 500];
 
-/** Retries `probe` until it reports no failure, then fails with the last one seen. */
+/** Keep every browser call inside its step, even when a probe crosses the deadline. */
 export async function settle(probe: () => Promise<FailureCode | 'ok'>): Promise<void> {
-  let last = 'infrastructure' as FailureCode | 'ok';
-  try {
-    // A failed inner expect creates a permanent HTML error even if polling
-    // succeeds later. Retry a condition, keeping only its final assertion.
-    await expect(async () => {
-      last = await probe();
-      if (last !== 'ok') fail(last);
-    }).toPass({ timeout: WAIT });
-  } catch {
-    fail(last === 'ok' ? 'infrastructure' : last);
+  const deadline = performance.now() + WAIT;
+  let last: FailureCode = 'infrastructure';
+  // toPass races the callback against its deadline and can leave queries running
+  // after the assertion closes. Keep its backoff but await each probe in full.
+  for (let attempt = 0; performance.now() < deadline; attempt++) {
+    let result: FailureCode | 'ok';
+    try {
+      result = await probe();
+    } catch {
+      // An interrupted query supplies no new observation.
+      result = last;
+    }
+    const remaining = deadline - performance.now();
+    if (remaining <= 0) break;
+    if (result === 'ok') return;
+    last = result;
+    const interval = POLL_INTERVALS[attempt] ?? 1000;
+    if (interval >= remaining) break;
+    await delay(interval);
   }
+  fail(last);
 }
 
 type Root = Page | Locator;
