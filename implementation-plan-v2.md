@@ -2,7 +2,7 @@
 
 **22 December 2026 · Bun edition · Proposed for a controlled pilot**
 
-This is a standalone revision of the [original implementation plan](implementation-plan-revised.md). It keeps Markdown as the human-readable record of behavior and moves test generation and persistent repair into the first release. **Bun@latest is the main runtime, builder and package manager.** The first qualified local example uses Bun 1.5.0.
+This is a standalone revision of the original implementation plan. It keeps Markdown as the human-readable record of behavior and moves test generation and persistent repair into the first release. **Bun@latest is the main runtime, builder and package manager.** The first qualified local example uses Bun 1.5.0.
 
 ## What we are building
 
@@ -292,7 +292,7 @@ An Antigravity prompt argument can be visible in process listings. Use only appr
 
 ### Calling a peer through the terminal
 
-**Observed on the local Mac.** The trial passed `HOME` through an environment allowlist so the children could use existing sign-ins. Codex and Claude Code invoked relative launchers inside their workspaces. Antigravity’s successful run requested host execution for two fixed launchers outside its workspace. This established interoperability. Credential isolation and a separate trusted supervisor remain pilot work.
+**Observed on macOS.** The trial passed `HOME` through an environment allowlist so the children could use existing sign-ins. Codex and Claude Code invoked relative launchers inside their workspaces. Antigravity’s successful run requested host execution for two fixed launchers outside its workspace. This established interoperability. Credential isolation and a separate trusted supervisor remain pilot work.
 
 | Coordinator | Allowed peers | Configuration that worked in the local experiment |
 |---|---|---|
@@ -510,9 +510,9 @@ For the Jenkins pilot, compare the same application revision, worker class, brow
 
 ### Supporting files
 
-The [Bun verification kit](file:///Users/joshuamanlunas/.t3/scratch/2026-12-22-prompt-polish-do-an-analysis-c0d3efd7/playwright-v2-bun-checks.zip) contains the checked TypeScript entry point, `bun.lock`, test fixture, captured reports, timing samples and reproduction instructions. Extract it and run `/usr/bin/python3 -I verify-results.py` from `bun-checks` to verify the capture offline. The independent Python verifier is a lab tool. The sample’s `./bin/runner build`, `./bin/runner validate`, `./bin/runner explore` and `./bin/runner replay` exercise the synthetic example only.
+The original Bun verification kit contains the checked TypeScript entry point, `bun.lock`, test fixture, captured reports, timing samples and reproduction instructions. If you have the kit, run `/usr/bin/python3 -I verify-results.py` from `bun-checks` to verify the capture offline. The kit, feasibility report, original results and Node example were local research artifacts and are not included here.
 
-The [feasibility report](file:///Users/joshuamanlunas/.t3/scratch/2026-12-22-prompt-polish-do-an-analysis-c0d3efd7/playwright-feasibility.md), [original results](file:///Users/joshuamanlunas/.t3/scratch/2026-12-22-prompt-polish-do-an-analysis-c0d3efd7/playwright-evidence.txt) and [original Node example kit](file:///Users/joshuamanlunas/.t3/scratch/2026-12-22-prompt-polish-do-an-analysis-c0d3efd7/playwright-v2-example-checks.zip) preserve the earlier evidence. All four files are local to the review machine and stored outside the vault. The implementation plan stands on its own.
+For the current implementation, follow the [toolchain setup](docs/toolchain.md) and the [synthetic qualification guide](docs/qualification.md). The local pilot exercises authoring, replay, repair and rollback without a live tenant.
 
 ### Implementation references
 

@@ -10,7 +10,7 @@ The pilot prints a unique `artifacts/pilots/<id>` path. Read `pilot.json` first.
 
 ## Measured example
 
-The post-review run on 24 December 2026 in Adelaide took **211.163 seconds** across 21 launcher invocations. It used Bun 1.5.0, Playwright 1.66.1, an Apple silicon Mac running macOS 27.3.1 and installed browser assets. The bundle and dependencies already existed. These single-run timings include synthetic fixture startup and report processing. They do not measure CI capacity or model latency.
+The post-review run on 24 December 2026 took **211.163 seconds** across 21 launcher invocations. It used Bun 1.5.0, Playwright 1.66.1, an arm64 host running macOS 27.3.1 and installed browser assets. The bundle and dependencies already existed. These single-run timings include synthetic fixture startup and report processing. They do not measure CI capacity or model latency.
 
 | Check                                    | Observed outcome                                                            |     Time |
 | ---------------------------------------- | --------------------------------------------------------------------------- | -------: |
@@ -59,7 +59,7 @@ Additional probes cover reset and cleanup faults, optional console diagnostics, 
 
 ## Migration scope
 
-The comparison base is `8b8a9bb3e0fc4618411063aa80eea37ed52af7ae`. The [migration catalog](../catalog/migration.json) records the exact names and former skip status of all 30 retired examples. They are **unmapped to the portal**. They covered a different application, external examples or the obsolete framework itself.
+The comparison base is `8b8a9bb3e0fc4618411063aa80eea37ed52af7ae`. The [migration catalog](../catalog/migration.json) lists the titles and former skip status of all 30 retired examples. The catalog omits one personal tag from a retired test title. All 30 examples are **unmapped to the portal** because they covered a different application, external examples or the obsolete framework itself.
 
 | Retired file            | Disposition                                                         |
 | ----------------------- | ------------------------------------------------------------------- |

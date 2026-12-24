@@ -49,10 +49,10 @@ Before admitting any worker, complete all of the following.
 - Run the toolchain probes in a separate writable qualification checkout. Test cancellation, unavailable registry, blocked external traffic, parallel reset and lease cleanup. Verify restricted reports and redaction with the same worker policies and binaries.
 - Use the explicit functional selections until the intended image has its own reviewed visual reference. The bundled Darwin image cannot validate Linux pixels. The full gate must remain blocked when a required baseline or runtime proof is missing.
 
-The [Playwright container guide](https://playwright.dev/docs/docker) describes the upstream browser image. The attached Docker recipe is unexecuted on the local Mac. A digest check of the upstream manifest alone cannot qualify a running worker.
+The [Playwright container guide](https://playwright.dev/docs/docker) describes the upstream browser image. The Docker recipe has not been run on the local macOS host. A digest check of the upstream manifest alone cannot qualify a running worker.
 
 ## GitHub Actions
 
 [The compatibility workflow](../.github/workflows/playwright.yml) runs for pull requests targeting `main` and pushes to `main`. It uses read-only repository permissions and needs no application credentials or model accounts. The job ID `test` supplies the required status on `main`. Keep that name when changing the workflow.
 
-The workflow pins the checkout and upload actions, verifies a Bun archive on an arm64 hosted Mac, checks the generated contracts and runs the launcher, unit and functional tests. The explicit `auth`, `layout` and `popup` groups exercise all functional cases and their controls. It publishes only synthetic summaries and provenance for seven days. The pinned visual gate and the disposable acceptance pilot are separate checks on the reference worker. No PR job can admit a candidate.
+The workflow pins the checkout and upload actions, verifies a Bun archive on a hosted macOS arm64 runner, checks the generated contracts and runs the launcher, unit and functional tests. The explicit `auth`, `layout` and `popup` groups exercise all functional cases and their controls. It publishes only synthetic summaries and provenance for seven days. The pinned visual gate and the disposable acceptance pilot are separate checks on the reference worker. No PR job can admit a candidate.

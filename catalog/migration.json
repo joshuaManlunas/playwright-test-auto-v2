@@ -143,7 +143,7 @@
     },
     {
       "source": "smoke.spec.ts",
-      "title": "@SMOKE @JOMANS That base framework features work as expected",
+      "title": "@SMOKE That base framework features work as expected",
       "wasSkipped": false
     },
     {

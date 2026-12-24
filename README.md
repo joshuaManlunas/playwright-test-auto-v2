@@ -37,7 +37,7 @@ Sentinel turns a requirement into Playwright tests you can read, review and reru
 
 ## Run the login example
 
-Use a clean checkout with Git, a supported Bun 1.5.0 binary and permission to launch browsers. The reference host is Apple silicon running macOS 27.3.1. See [toolchain setup](docs/toolchain.md) for binary provenance, Linux qualification and the exact browser matrix.
+Use a clean checkout with Git, a supported Bun 1.5.0 binary and permission to launch browsers. The reference host runs macOS 27.3.1 on arm64. See [toolchain setup](docs/toolchain.md) for binary provenance, Linux qualification and the exact browser matrix.
 
 ```sh
 git clone https://github.com/joshuaManlunas/Sentinel.git

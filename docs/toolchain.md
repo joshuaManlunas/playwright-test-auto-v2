@@ -4,11 +4,11 @@
 
 Use the exact Bun 1.5.0 release, revision `1.5.0+9749a871a`. Compare the downloaded archive and extracted binary with [the release record](../toolchain/bun-release.txt). Run the executable only from a protected location. Set `BUN_BIN` to that absolute path. The macOS fallback expects the Vite+ native binary under `$HOME/.local/share/vite-plus/package_manager/bun/1.5.0/bun/bin/bun.native`. Linux uses `/usr/local/bin/bun`. A package manager shim may have a different digest.
 
-| Host                        | Binary pin     | Runtime evidence                                                        |
-| --------------------------- | -------------- | ----------------------------------------------------------------------- |
-| Apple silicon, macOS 27.3.1 | darwin-aarch64 | Local synthetic pilot, all three browsers and Chromium visual reference |
-| Linux x86-64                | linux-x64      | Archive and binary identity only. Worker qualification required.        |
-| Linux arm64                 | linux-aarch64  | Archive and binary identity only. Worker qualification required.        |
+| Host               | Binary pin     | Runtime evidence                                                        |
+| ------------------ | -------------- | ----------------------------------------------------------------------- |
+| macOS 27.3.1 arm64 | darwin-aarch64 | Local synthetic pilot, all three browsers and Chromium visual reference |
+| Linux x86-64       | linux-x64      | Archive and binary identity only. Worker qualification required.        |
+| Linux arm64        | linux-aarch64  | Archive and binary identity only. Worker qualification required.        |
 
 `PLAYWRIGHT_BROWSERS_PATH` defaults to `<root>/.browsers`. Set an absolute pre-provisioned location for a protected worker. Keep the directory outside proposed data. `./bin/runner browsers` installs full Chromium as well as Firefox and WebKit. The CLI explorer needs full Chromium.
 
