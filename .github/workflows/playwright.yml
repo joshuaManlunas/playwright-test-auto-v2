@@ -7,7 +7,8 @@ on:
 permissions:
   contents: read
 jobs:
-  functional:
+  # The main branch ruleset requires this check name.
+  test:
     runs-on: macos-26
     timeout-minutes: 25
     steps:

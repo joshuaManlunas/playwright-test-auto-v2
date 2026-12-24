@@ -72,7 +72,7 @@ The original examples in the implementation plan become the login table, indepen
 
 ## Qualification boundaries
 
-The only admitted scope is the local synthetic pilot in proposal mode. The [CI guide](ci.md) records prerequisites for the unexecuted Jenkins, hosted CI and Linux paths. The upstream image index was verified by digest. The derived image, deployment digest, seccomp policy, actual Linux sandbox, network isolation, Jenkins plugins and published report permissions have not been exercised here. There is no automatic promotion.
+The only admitted scope is the local synthetic pilot in proposal mode. The [CI guide](ci.md) describes the hosted GitHub Actions checks and the prerequisites for Jenkins and Linux workers. The hosted workflow exercises the functional scenarios on a synthetic loopback portal. Visual comparisons and the acceptance pilot run separately on the reference host. The upstream image index was verified by digest. The derived image, deployment digest, seccomp policy, actual Linux sandbox, network isolation, Jenkins plugins and published report permissions have not been exercised here. There is no automatic promotion.
 
 Before expanding the scope, the application and QA owners must approve an isolated tenant, named reviewers, fixture reset and cleanup, protected labels, allowed provider data, retention, spend ceiling, visual baseline ownership and operating procedures. Repeat the measurements on the target worker. Compare the same historical changes and seeded defects in both workflows. Record active review and maintenance time, generation decisions, first-attempt instability, costs, latency and failures including abstentions. Missing billing data stays unknown.
 

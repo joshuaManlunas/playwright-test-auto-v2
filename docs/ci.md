@@ -53,4 +53,6 @@ The [Playwright container guide](https://playwright.dev/docs/docker) describes t
 
 ## GitHub Actions
 
-[The compatibility workflow](../.github/workflows/playwright.yml) is a read-only, credential-free synthetic check for framework pull requests and pushes to main. It pins the checkout and upload actions, verifies a Bun archive on an arm64 hosted Mac, checks the generated contracts and runs the launcher, unit and functional tests. The explicit `auth`, `layout` and `popup` groups exercise all functional cases and their controls. It publishes only synthetic summaries and provenance for seven days. The pinned visual gate and the disposable acceptance pilot are separate checks on the reference worker. No PR job can admit a candidate.
+[The compatibility workflow](../.github/workflows/playwright.yml) runs for pull requests targeting `main` and pushes to `main`. It uses read-only repository permissions and needs no application credentials or model accounts. The job ID `test` supplies the required status on `main`. Keep that name when changing the workflow.
+
+The workflow pins the checkout and upload actions, verifies a Bun archive on an arm64 hosted Mac, checks the generated contracts and runs the launcher, unit and functional tests. The explicit `auth`, `layout` and `popup` groups exercise all functional cases and their controls. It publishes only synthetic summaries and provenance for seven days. The pinned visual gate and the disposable acceptance pilot are separate checks on the reference worker. No PR job can admit a candidate.
